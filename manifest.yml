@@ -1,26 +1,115 @@
 modules:
-  confluence:spaceSettings:
-    - key: internal-comments
-      resource: main
+  confluence:contentBylineItem:
+    - key: internal-comments-byline
+      resource: byline
       render: native
       resolver:
         function: resolver
-      title: Internal Comments for Confluence
+      title: Internal comments
+      tooltip: Comments only your internal groups can see
+      viewportSize: large
+  confluence:spaceSettings:
+    - key: internal-comments
+      resource: settings
+      render: native
+      resolver:
+        function: resolver
+      title: Internal comments
       route: internal-comments
+  confluence:globalSettings:
+    - key: internal-comments-settings
+      resource: settings
+      render: native
+      resolver:
+        function: resolver
+      title: Internal comments
+  scheduledTrigger:
+    - key: internal-comments-privacy
+      function: privacy-report
+      interval: week
   function:
     - key: resolver
       handler: index.handler
+    - key: privacy-report
+      handler: index.privacyReport
+      timeoutSeconds: 900
 resources:
-  - key: main
-    path: src/app.tsx
+  - key: byline
+    path: src/byline.tsx
+  - key: settings
+    path: src/settings.tsx
 permissions:
   scopes:
+    - read:blogpost:confluence
+    - read:confluence-groups
+    - read:confluence-user
+    - read:page:confluence
     - read:space:confluence
+    - report:personal-data
+    - storage:app
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/a69bb059-eafc-471b-b675-17c49c62cc00
   runtime:
     name: nodejs24.x
     memoryMB: 256
-  # Every srcplugins app is paid via Atlassian; triggers then need filter.appIsLicensed: true.
+  # Every srcplugins app is paid via Atlassian. The weekly personal data report is housekeeping, so
+  # it runs with or without a license.
   licensing:
     enabled: true
+  storage:
+    entities:
+      - name: comment
+        attributes:
+          id:
+            type: string
+          contentId:
+            type: string
+          author:
+            type: string
+          createdAt:
+            type: string
+          editedAt:
+            type: string
+          text:
+            type: string
+          rev:
+            type: integer
+        indexes:
+          - name: by-content
+            partition:
+              - contentId
+            range:
+              - createdAt
+          - name: by-author
+            partition:
+              - author
+            range:
+              - createdAt
+      # One group list per scope: the key is `site` or `space-<space ID>`.
+      - name: access
+        attributes:
+          groups:
+            type: any
+          rev:
+            type: integer
+          changedBy:
+            type: string
+          changedAt:
+            type: string
+        indexes:
+          # The lists a person last changed, for the weekly personal data report.
+          - name: by-changed-by
+            partition:
+              - changedBy
+            range:
+              - changedAt
+      - name: account
+        attributes:
+          accountId:
+            type: string
+          since:
+            type: string
+        indexes:
+          - name: by-since
+            range:
+              - since

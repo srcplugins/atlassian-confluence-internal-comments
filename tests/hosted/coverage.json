@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "IC-01",
+      "behavior": "With the site's groups set to confluence-admins, the administrator reads, adds, edits and deletes their own internal comment on a page and adds one on a blog post and on a live doc; a group search, a comment and its edit, each typed once with a 40 ms key delay and the page's CPU slowed 30 times, keep every letter; text typed while an add runs is kept and sent once; the member, who can view all three but is in no chosen group, gets only the refusal",
+      "suite": "tests/hosted/internal-comments.features.spec.mjs",
+      "fixture": "A journaled administrator page, blog post and live doc in the marked fixture space; the site's group list (the app's own development setting) saved by the journey as confluence-admins, also when it already was, and left as confluence-admins afterwards, passed or failed; the fixture space's own list cleared",
+      "assertion": "Each save of the site's list answers the administrator's account and a time within minutes as who changed it and when, and the settings page shows Unsaved changes before it and Last changed by after; the group search field, the comment box and the edit form hold the whole typed text and the focus, the search answers the group typed, the box is empty after each add, a comment typed on while the first one's answer is held stays in the box and the next Add sends only what followed, and the edit form starts from the stored text, again after Cancel; the administrator's list, add, edit (rev 2, marked edited, and read back from storage) and remove answers and popup match; the member's list answer is the refusal and the popup shows no comment text and no add form",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": [
+        "tests/comments.test.mjs",
+        "tests/settings.test.mjs",
+        "tests/ui-byline.test.mjs",
+        "tests/ui-settings.test.mjs"
+      ]
+    },
+    {
+      "id": "IC-02",
+      "behavior": "Resolver calls the member sends directly (add, edit and remove of the administrator's comment, and the settings save from the byline) are refused, and the comment is unchanged",
+      "suite": "tests/hosted/internal-comments.features.spec.mjs",
+      "fixture": "A journaled administrator page with one administrator comment; the site's group list saved by the journey as confluence-admins and left so afterwards; the member's popup request rewritten in the browser to each call",
+      "assertion": "Each forged call answers the refusal (the save, that the action isn't available here), and the administrator's list still shows the comment at revision 1",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": [
+        "tests/comments.test.mjs",
+        "tests/consent.test.mjs",
+        "tests/boundary.test.mjs"
+      ]
+    },
+    {
+      "id": "IC-03",
+      "behavior": "A space's own group list (confluence-users) replaces the site's in that space: the member reads and adds, can't edit or delete the administrator's comment, the restricted user reads both; a second settings page opened before a save on the first can't save over it; a page restricted to others while the restricted user's popup is open refuses them at the next call; and clearing the list refuses the member again",
+      "suite": "tests/hosted/internal-comments.features.spec.mjs",
+      "fixture": "Two journaled administrator pages in the marked fixture space, the second restricted to the administrator and the member after the restricted user opened its popup; the site's group list saved by the journey as confluence-admins and left so afterwards; the fixture space's group list saved by the journey through its space settings page, also when it already was confluence-users, and cleared afterwards",
+      "assertion": "The member's and restricted user's list answers hold exactly the expected comments with mine false on the administrator's; forged edit and remove answer the own-comments refusal; the restricted user's list answer on the second page holds its comment while they can view it, and after the restriction Refresh in the same popup answers the refusal (the app's own read of the page as the viewer) and the popup shows no comment text and no add form; Confluence also answers them 404 for that page; the second settings page's save answers that someone else changed the groups, shows it with Reload, and Reload shows the list saved; the clearing save, by an administrator it leaves with access, is answered as saved at once with no question about ending their own access, and after it the page names the site's groups and the member's list answer is the refusal; each save answers who changed the list and when, and its settings page shows it",
+      "cleanup": "journal-verified; the space's list is cleared in a finally block",
+      "lowerLevelTests": [
+        "tests/comments.test.mjs",
+        "tests/settings.test.mjs",
+        "tests/ui-settings.test.mjs"
+      ]
+    }
+  ]
+}
