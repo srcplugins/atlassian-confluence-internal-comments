@@ -1,5 +1,6 @@
 import { licensed } from './shared/license.mjs';
 import { UserError } from './service';
+import { unlicensed } from './client';
 
 /** The invocation's app context as Forge reports it on the server; never anything a client sent. */
 export interface AppLicense {
@@ -7,9 +8,6 @@ export interface AppLicense {
   license?: unknown;
 }
 
-const unlicensedMessage =
-  'Internal Comments for Confluence has no active subscription on this site. A site administrator can subscribe in Atlassian Administration.';
-
 export function requireLicense(app: AppLicense) {
-  if (!licensed(app)) throw new UserError(unlicensedMessage);
+  if (!licensed(app)) throw new UserError(unlicensed);
 }
